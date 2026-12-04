@@ -28,4 +28,5 @@ model ContactMessage {
   @@index([createdAt])
   @@index([status])
   @@index([ipHash, createdAt])
+  @@map("PortfolioContactMessage")
 }

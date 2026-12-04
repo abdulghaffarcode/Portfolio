@@ -2,7 +2,7 @@
 CREATE TYPE "MessageStatus" AS ENUM ('NEW', 'READ', 'ARCHIVED');
 
 -- CreateTable
-CREATE TABLE "ContactMessage" (
+CREATE TABLE "PortfolioContactMessage" (
     "id" TEXT NOT NULL,
     "name" VARCHAR(80) NOT NULL,
     "email" VARCHAR(190) NOT NULL,
@@ -14,14 +14,14 @@ CREATE TABLE "ContactMessage" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "ContactMessage_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "PortfolioContactMessage_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
-CREATE INDEX "ContactMessage_createdAt_idx" ON "ContactMessage"("createdAt");
+CREATE INDEX "PortfolioContactMessage_createdAt_idx" ON "PortfolioContactMessage"("createdAt");
 
 -- CreateIndex
-CREATE INDEX "ContactMessage_status_idx" ON "ContactMessage"("status");
+CREATE INDEX "PortfolioContactMessage_status_idx" ON "PortfolioContactMessage"("status");
 
 -- CreateIndex
-CREATE INDEX "ContactMessage_ipHash_createdAt_idx" ON "ContactMessage"("ipHash", "createdAt");
+CREATE INDEX "PortfolioContactMessage_ipHash_createdAt_idx" ON "PortfolioContactMessage"("ipHash", "createdAt");
