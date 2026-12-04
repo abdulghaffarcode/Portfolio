@@ -136,6 +136,15 @@ const AboutMe = () => {
                   <span className="text-accent">PK</span>
                 </div>
 
+                <div className="relative mt-6 flex justify-center">
+                  <img
+                    src="/images/abdul-ghaffar.jpg"
+                    alt="Abdul Ghaffar"
+                    loading="lazy"
+                    className="h-24 w-24 rounded-2xl border border-white/15 object-cover shadow-[0_16px_40px_-16px_rgba(0,0,0,0.8)] sm:h-28 sm:w-28"
+                  />
+                </div>
+
                 <div className="relative">
                   <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.3em] text-accent">
                     Full Stack Developer
