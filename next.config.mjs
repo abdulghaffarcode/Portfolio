@@ -1,4 +1,3 @@
-// Made by Aitezaz Sikandar - https://aitezazdev.vercel.app
 
 
 const nextConfig = {

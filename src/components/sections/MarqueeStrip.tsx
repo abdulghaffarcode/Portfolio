@@ -9,7 +9,14 @@ export default function MarqueeStrip() {
   const track1Ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
-  const items = ['Full stack', 'React & Next.js', 'Fallbacks over error pages', 'Node & MongoDB', 'Real-time apps'];
+  const items = [
+    'Full stack',
+    'Next.js & React',
+    'Management systems',
+    'Node & PostgreSQL',
+    'Realtime dashboards',
+    'Mobile apps',
+  ];
 
   useEffect(() => {
     if (reduced) return;

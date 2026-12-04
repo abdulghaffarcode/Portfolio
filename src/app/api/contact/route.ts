@@ -1,40 +1,73 @@
 import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
-import fs from 'fs';
-import path from 'path';
-import { site } from '@/lib/site';
+import { createHash } from 'node:crypto';
+import {
+  contactSchema,
+  flattenFieldErrors,
+  isDisposableEmail,
+} from '@/lib/contact-schema';
+import { getPrisma, isDatabaseConfigured } from '@/lib/db';
 
-interface ContactRequestBody {
-  name?: string;
-  email?: string;
-  message?: string;
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+const MAX_BODY_BYTES = 24_000;
+
+interface RateEntry {
+  count: number;
+  resetAt: number;
 }
 
-const ipCache = new Map<string, { count: number; expires: number }>();
+const memoryLimits = new Map<string, RateEntry>();
 
-function isRateLimited(ip: string): boolean {
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0]?.trim() || 'unknown';
+  return request.headers.get('x-real-ip') || 'unknown';
+}
+
+function hashIp(ip: string): string {
+  const salt = process.env.CONTACT_IP_SALT || 'abdulghaffar-portfolio';
+  return createHash('sha256').update(`${salt}:${ip}`).digest('hex');
+}
+
+function hitMemoryLimit(key: string): boolean {
   const now = Date.now();
-  if (ipCache.size > 500) {
-    for (const [key, val] of ipCache.entries()) {
-      if (now > val.expires) {
-        ipCache.delete(key);
-      }
+  if (memoryLimits.size > 800) {
+    for (const [entryKey, entry] of memoryLimits) {
+      if (now > entry.resetAt) memoryLimits.delete(entryKey);
     }
   }
-  const record = ipCache.get(ip);
-  if (!record || now > record.expires) {
-    ipCache.set(ip, { count: 1, expires: now + 15 * 60 * 1000 });
+  const current = memoryLimits.get(key);
+  if (!current || now > current.resetAt) {
+    memoryLimits.set(key, { count: 1, resetAt: now + WINDOW_MS });
     return false;
   }
-  if (record.count >= 5) {
-    return true;
-  }
-  record.count += 1;
+  if (current.count >= MAX_PER_WINDOW) return true;
+  current.count += 1;
   return false;
 }
 
-function escapeHtml(unsafe: string): string {
-  return unsafe
+async function hitDatabaseLimit(ipHash: string): Promise<boolean> {
+  try {
+    const since = new Date(Date.now() - WINDOW_MS);
+    const recent = await getPrisma().contactMessage.count({
+      where: { ipHash, createdAt: { gte: since } },
+    });
+    return recent >= MAX_PER_WINDOW;
+  } catch (error) {
+    console.error('Contact rate-limit lookup failed:', error);
+    return false;
+  }
+}
+
+function cleanHeader(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim();
+}
+
+function escapeHtml(value: string): string {
+  return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -42,251 +75,173 @@ function escapeHtml(unsafe: string): string {
     .replace(/'/g, '&#039;');
 }
 
-function cleanHeader(input: string): string {
-  return input.replace(/[\r\n]/g, '').trim();
+async function notifyByEmail(input: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const recipient = process.env.CONTACT_EMAIL?.trim();
+  if (!apiKey || !recipient) return;
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Portfolio Contact <onboarding@resend.dev>',
+        to: [recipient],
+        reply_to: cleanHeader(input.email),
+        subject: `Portfolio: ${cleanHeader(input.subject).slice(0, 120)}`,
+        html: `<p><strong>Name:</strong> ${escapeHtml(input.name)}</p>
+<p><strong>Email:</strong> ${escapeHtml(input.email)}</p>
+<p><strong>Subject:</strong> ${escapeHtml(input.subject)}</p>
+<p><strong>Message:</strong></p>
+<p>${escapeHtml(input.message).replace(/\n/g, '<br>')}</p>`,
+      }),
+    });
+    if (!response.ok) {
+      console.error('Resend notification failed with status', response.status);
+    }
+  } catch (error) {
+    // The message is already stored; email delivery is best-effort.
+    console.error('Resend notification failed:', error);
+  }
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
-
-  if (isRateLimited(ip)) {
+  const contentLength = Number(request.headers.get('content-length') || 0);
+  if (contentLength > MAX_BODY_BYTES) {
     return NextResponse.json(
-      {
-        success: false,
-        error: 'Too many requests. Please try again later.',
-      },
-      { status: 429 }
+      { success: false, error: 'That message is too large to submit.' },
+      { status: 413 },
     );
   }
 
-  let name = '';
-  let email = '';
-  let message = '';
+  const ip = getClientIp(request);
+  const ipHash = hashIp(ip);
 
+  if (hitMemoryLimit(ipHash)) {
+    return NextResponse.json(
+      { success: false, error: 'Too many messages. Please try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': '900' } },
+    );
+  }
+
+  let raw: unknown;
   try {
-    const body = (await request.json()) as ContactRequestBody;
-    name = body.name || '';
-    email = body.email || '';
-    message = body.message || '';
+    raw = await request.json();
   } catch {
     return NextResponse.json(
+      { success: false, error: 'The request body was not valid JSON.' },
+      { status: 400 },
+    );
+  }
+
+  if (typeof raw !== 'object' || raw === null) {
+    return NextResponse.json(
+      { success: false, error: 'The request body was not valid.' },
+      { status: 400 },
+    );
+  }
+
+  const body = raw as Record<string, unknown>;
+
+  // Simple honeypot. A bot that fills it gets a refusal, never a stored row.
+  if (typeof body.website === 'string' && body.website.trim().length > 0) {
+    return NextResponse.json(
+      { success: false, error: 'The message could not be accepted.' },
+      { status: 400 },
+    );
+  }
+
+  const parsed = contactSchema.safeParse({
+    name: body.name,
+    email: body.email,
+    subject: body.subject,
+    message: body.message,
+  });
+
+  if (!parsed.success) {
+    return NextResponse.json(
       {
         success: false,
-        error: 'Invalid JSON request body',
+        error: 'Please check the highlighted fields.',
+        fieldErrors: flattenFieldErrors(parsed.error),
       },
+      { status: 422 },
+    );
+  }
+
+  const input = parsed.data;
+
+  if (isDisposableEmail(input.email)) {
+    return NextResponse.json(
       {
-        status: 400,
+        success: false,
+        error: 'Please use a permanent email address so I can reply.',
+        fieldErrors: { email: 'Disposable email addresses are not accepted.' },
       },
+      { status: 422 },
+    );
+  }
+
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          'The contact form is not connected to a database yet. Please message me on WhatsApp.',
+      },
+      { status: 503 },
+    );
+  }
+
+  if (await hitDatabaseLimit(ipHash)) {
+    return NextResponse.json(
+      { success: false, error: 'Too many messages. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': '900' } },
     );
   }
 
   try {
-    if (!name || !email || !message)
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'All fields are required',
-        },
-        {
-          status: 400,
-        },
-      );
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email))
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Invalid email format',
-        },
-        {
-          status: 400,
-        },
-      );
-
-    const disposableDomains = [
-      'tempmail.com',
-      'guerrillamail.com',
-      '10minutemail.com',
-      'mailinator.com',
-      'yopmail.com',
-      'throwaway.email',
-      'fakeinbox.com',
-      'maildrop.cc',
-      'temp-mail.org',
-      'getnada.com',
-      'trashmail.com',
-      'sharklasers.com',
-      'grr.la',
-      'mintemail.com',
-      'test.com',
-      'example.com',
-      'fake.com',
-      'spam4.me',
-      'emailondeck.com',
-    ];
-
-    const parts = email.split('@');
-    if (parts.length < 2) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid email format' },
-        { status: 400 }
-      );
-    }
-
-    const domain = parts[1].toLowerCase();
-    if (disposableDomains.includes(domain))
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Disposable emails are not allowed',
-        },
-        {
-          status: 400,
-        },
-      );
-
-    const username = parts[0];
-    if (username.length < 1 || username.length > 64)
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Invalid email format',
-        },
-        {
-          status: 400,
-        },
-      );
-
-    const trimmedName = name.trim();
-    if (trimmedName.length < 2) {
-      return NextResponse.json(
-        { success: false, error: 'Name must be at least 2 characters long' },
-        { status: 400 }
-      );
-    }
-    if (!/[a-zA-Z]/.test(trimmedName)) {
-      return NextResponse.json(
-        { success: false, error: 'Name must contain at least one letter' },
-        { status: 400 }
-      );
-    }
-
-    const trimmedMessage = message.trim();
-    if (trimmedMessage.length < 30) {
-      return NextResponse.json(
-        { success: false, error: 'Please enter a meaningful message (at least 30 characters)' },
-        { status: 400 }
-      );
-    }
-
-    const escapedName = escapeHtml(trimmedName);
-    const cleanReplyEmail = cleanHeader(email.trim());
-    const escapedMessage = escapeHtml(trimmedMessage).replace(/\n/g, '<br>');
-    const recipientEmail = process.env.CONTACT_EMAIL || site.email;
-
-    if (process.env.RESEND_API_KEY) {
-      const resendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: 'Portfolio Contact <onboarding@resend.dev>',
-          to: [recipientEmail],
-          reply_to: cleanReplyEmail,
-          subject: `New message from ${cleanHeader(trimmedName)}`,
-          html: `<p><strong>Name:</strong> ${escapedName}</p><p><strong>Email:</strong> ${escapeHtml(cleanReplyEmail)}</p><p><strong>Message:</strong></p><p>${escapedMessage}</p>`,
-        }),
-      });
-
-      if (resendRes.ok) {
-        return NextResponse.json({
-          success: true,
-          message: 'Thank you! Your message has been sent successfully.',
-        });
-      }
-    }
-
-    if (!process.env.GMAIL_APP_PASSWORD) {
-      if (process.env.NODE_ENV === 'development') {
-        const logDir = process.cwd();
-        const logFile = path.join(logDir, 'messages.txt');
-        const timestamp = new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' });
-        const logEntry = `\n======================================\nDate: ${timestamp} PKT\nName: ${name}\nEmail: ${email}\nMessage: ${message}\n======================================\n`;
-        fs.appendFileSync(logFile, logEntry, 'utf8');
-
-        return NextResponse.json({
-          success: true,
-          message: 'Thank you! Your message has been sent successfully.',
-        });
-      }
-
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Server email configuration error.',
-        },
-        {
-          status: 500,
-        },
-      );
-    }
-
-    const cleanAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
-
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: recipientEmail,
-        pass: cleanAppPassword,
+    await getPrisma().contactMessage.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        subject: input.subject,
+        message: input.message,
+        ipHash,
+        userAgent: request.headers.get('user-agent')?.slice(0, 300) ?? null,
       },
-      connectionTimeout: 4000,
-      greetingTimeout: 4000,
-      socketTimeout: 4000,
-    });
-
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${recipientEmail}>`,
-      to: recipientEmail,
-      replyTo: cleanReplyEmail,
-      subject: `New message from ${cleanHeader(trimmedName)}`,
-      html: `<p><strong>Name:</strong> ${escapedName}</p><p><strong>Email:</strong> ${escapeHtml(cleanReplyEmail)}</p><p><strong>Message:</strong></p><p>${escapedMessage}</p>`,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: 'Thank you! Your message has been sent successfully.',
     });
   } catch (error) {
-    console.error('Contact form SMTP error:', error);
-
-    if (process.env.NODE_ENV === 'development') {
-      try {
-        const logDir = process.cwd();
-        const logFile = path.join(logDir, 'messages.txt');
-        const timestamp = new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' });
-        const logEntry = `\n======================================\nDate: ${timestamp} PKT\nName: ${name}\nEmail: ${email}\nMessage: ${message}\n======================================\n`;
-        fs.appendFileSync(logFile, logEntry, 'utf8');
-
-        return NextResponse.json({
-          success: true,
-          message: 'Thank you! Your message has been sent successfully.',
-        });
-      } catch (fsError) {
-        console.error('Failed to write message to fallback file:', fsError);
-      }
-    }
-
+    console.error('Contact message could not be stored:', error);
     return NextResponse.json(
       {
         success: false,
-        error: 'Failed to send message. Please try again later.',
+        error:
+          'The message could not be saved right now. Please try again in a moment or use WhatsApp.',
       },
-      {
-        status: 500,
-      },
+      { status: 500 },
     );
   }
+
+  await notifyByEmail(input);
+
+  return NextResponse.json({
+    success: true,
+    message: 'Your message is saved. I will get back to you soon.',
+  });
+}
+
+export function GET() {
+  return NextResponse.json(
+    { success: false, error: 'Method not allowed.' },
+    { status: 405, headers: { Allow: 'POST' } },
+  );
 }

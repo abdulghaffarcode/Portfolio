@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String        @db.VarChar(80)
+  email     String        @db.VarChar(190)
+  subject   String        @db.VarChar(140)
+  message   String        @db.VarChar(4000)
+  status    MessageStatus @default(NEW)
+  ipHash    String?       @db.VarChar(64)
+  userAgent String?       @db.VarChar(300)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([ipHash, createdAt])
+}

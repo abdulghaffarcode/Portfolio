@@ -63,12 +63,12 @@ const Footer = () => {
     <footer ref={footerRef} className="relative z-30 bg-ink border-t border-border-subtle px-6 sm:px-8 md:px-12 py-12 md:py-16">
       <div className="max-w-7xl mx-auto">
         <p aria-hidden="true" className="mb-6 md:mb-8 select-none font-display font-semibold tracking-[-0.06em] leading-[0.95] whitespace-nowrap text-[clamp(1.5rem,11.4vw,11.5rem)] text-light/90">
-          Aitezaz <span className="serif-accent text-accent">Sikandar</span>
+          Abdul <span className="serif-accent text-accent">Ghaffar</span>
         </p>
         <div className="mb-12 md:mb-16 -mt-4 md:-mt-8 flex items-center gap-5 md:gap-8">
           <span aria-hidden="true" className="h-px flex-1 bg-border-subtle translate-y-3 md:translate-y-5" />
           <p lang="ur" dir="rtl" className="nastaliq text-accent text-[clamp(2rem,5.5vw,4.5rem)] select-none">
-            اعتزاز سکندر
+            عبدالغفار
           </p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-12 mb-10 md:mb-12">
@@ -119,12 +119,34 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex flex-col gap-6 border-t border-border-subtle pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-soft">
+              © {new Date().getFullYear()} Abdul Ghaffar · Full Stack Developer
+            </p>
+            <a
+              href={site.whatsapp.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block font-mono text-[10px] uppercase tracking-[0.2em] text-muted underline decoration-accent/50 underline-offset-4 transition-colors hover:text-accent"
+            >
+              WhatsApp {site.whatsapp.display}
+            </a>
+            <a
+              href={site.resume.href}
+              download={site.resume.fileName}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block font-mono text-[10px] uppercase tracking-[0.2em] text-muted underline decoration-accent/50 underline-offset-4 transition-colors hover:text-accent"
+            >
+              Résumé (PDF)
+            </a>
+          </div>
           <Magnetic strength={0.4}>
             <button
               onClick={scrollToTop}
               className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-elevated-dark border border-border-subtler flex items-center justify-center text-gray-soft hover:text-accent hover:border-accent hover:bg-accent/10 transition-all duration-300 group"
-              aria-label="Scroll to top"
+              aria-label="Back to top"
             >
               <FaArrowUp className="w-4 h-4 sm:w-5 sm:h-5 transform group-hover:-translate-y-1 transition-transform duration-300" />
             </button>

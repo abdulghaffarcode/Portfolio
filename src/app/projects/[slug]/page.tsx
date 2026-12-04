@@ -16,16 +16,16 @@ export async function generateMetadata({ params }: PageProps) {
   return {
     title: project.title,
     description: project.description,
-    openGraph: {
-      title: `${project.title} | Aitezaz Sikandar`,
-      description: project.description,
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${project.title} | Aitezaz Sikandar`,
-      description: project.description,
-    },
+          openGraph: {
+        title: `${project.title} | Abdul Ghaffar`,
+        description: project.description,
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${project.title} | Abdul Ghaffar`,
+        description: project.description,
+      },
   };
 }
 export const dynamicParams = false;

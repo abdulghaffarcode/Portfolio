@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
 import { Link } from 'next-transition-router';
+import ProjectCover from '@/components/project/ProjectCover';
 import AnimatedHeading from '@/components/ui/AnimateHeading';
 import ScrollWordReveal from '@/components/ui/ScrollWordReveal';
 import AnimatedButton from '@/components/ui/AnimatedButton';
@@ -11,7 +11,6 @@ import { EASE } from '@/lib/motion';
 import { FaArrowUp, FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
 import { Project } from '@/lib/projects';
 import { getAdjacentProjects } from '@/lib/projects';
-import { site } from '@/lib/site';
 
 export default function ProjectDetails({ project }: { project: Project }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -130,31 +129,20 @@ export default function ProjectDetails({ project }: { project: Project }) {
           )}
         </header>
 
-        {project.images && project.images.length > 0 && (
-          <div className="mb-10 sm:mb-14 md:mb-20">
-            <div className="relative">
-              <div aria-hidden="true" className="absolute -inset-x-3 sm:-inset-x-6 -inset-y-8 sm:-inset-y-10 -z-10 rounded-[3rem] bg-accent/20 blur-3xl opacity-60" />
-              <div className="rounded-[1.25rem] sm:rounded-[1.75rem] overflow-hidden border border-white/10 bg-surface-card shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-surface-float border-b border-white/[0.06]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
-                  <span className="ml-3 flex-1 max-w-xs truncate rounded-full bg-black/30 px-3 py-1 text-center font-mono text-[11px] text-muted">{project.liveUrl ? new URL(project.liveUrl).host : project.title}</span>
-                </div>
-                <div className="relative w-full aspect-[1919/923] overflow-hidden">
-                  <Image
-                    src={project.images[0]}
-                    alt={`${project.title} preview`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 1200px"
-                    priority
-                    className="object-cover"
-                  />
-                </div>
-              </div>
+        <div className="mb-10 sm:mb-14 md:mb-20">
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-x-3 -inset-y-8 -z-10 rounded-[3rem] bg-accent/20 opacity-60 blur-3xl sm:-inset-x-6 sm:-inset-y-10"
+            />
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[1.25rem] border border-white/10 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:rounded-[1.75rem]">
+              <ProjectCover project={project} variant="detail" />
             </div>
           </div>
-        )}
+          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+            Editorial cover · No product screenshot supplied
+          </p>
+        </div>
 
         <div className="flex flex-col md:grid md:grid-cols-12 gap-2 sm:gap-3 md:gap-8 mb-8 sm:mb-12 md:mb-20">
           <div className="md:col-span-10">
@@ -208,44 +196,6 @@ export default function ProjectDetails({ project }: { project: Project }) {
             ))}
           </ul>
         </div>
-
-        {project.images && project.images.length > 1 && (
-          <div className="flex flex-col gap-6 sm:gap-10 md:gap-16 mb-14 sm:mb-18 md:mb-28">
-            <div className="mb-1">
-              <p className="font-mono text-xs uppercase tracking-widest text-warm-light">Gallery</p>
-            </div>
-            {project.images.slice(1).map((img, i) => {
-              const actualIdx = i + 1;
-              const wide = actualIdx % 3 === 0;
-              return (
-                <figure
-                  key={`${project.slug}-img-${actualIdx}`}
-                  className={`relative ${wide ? 'w-full' : 'w-full md:w-10/12'} ${
-                    actualIdx % 3 === 1 ? 'md:ml-auto' : ''
-                  }`}
-                >
-                  <div className="overflow-hidden rounded-[1rem] sm:rounded-[1.5rem] border border-white/10 bg-surface-card shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85)]">
-                    <div className="relative w-full aspect-[1919/923]">
-                      <Image
-                        src={img}
-                        alt={`${project.title} screenshot ${actualIdx + 1}`}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 1000px"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                  <figcaption className="mt-2.5 flex items-center justify-between font-mono text-[11px] sm:text-[11px] uppercase tracking-widest text-muted">
-                    <span>{project.title}</span>
-                    <span>
-                      {String(actualIdx + 1).padStart(2, '0')} / {String(project.images.length).padStart(2, '0')}
-                    </span>
-                  </figcaption>
-                </figure>
-              );
-            })}
-          </div>
-        )}
 
         <div className="mb-12 sm:mb-16 md:mb-20">
           <p className="font-mono text-xs uppercase tracking-widest text-warm-light mb-3 sm:mb-5">Built with</p>
@@ -301,12 +251,12 @@ export default function ProjectDetails({ project }: { project: Project }) {
               offset={['start 0.98', 'end 0.88']}
               className="text-muted text-base sm:text-lg justify-center mb-1"
             />
-            <a
-              href={`mailto:${site.email}`}
-              className="inline-block py-2 text-lg sm:text-xl font-semibold text-muted hover:text-cream transition-colors"
+            <Link
+              href="/#contact"
+              className="inline-block py-2 text-lg font-semibold text-muted transition-colors hover:text-cream sm:text-xl"
             >
-              {site.email}
-            </a>
+              Use the contact form
+            </Link>
           </div>
           <button
             onClick={scrollToTop}

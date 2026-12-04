@@ -29,48 +29,49 @@ const Services = () => {
   }, []);
 
   const headingWords = [
-    { t: 'How' },
+    { t: 'What' },
     { t: 'I' },
-    { t: 'work', serif: true },
+    { t: 'build', serif: true },
   ];
   const descriptionText =
-    "I can take a project from an empty folder to a live website, and look after the frontend, the backend, the database and the deployment along the way.";
+    'From a database schema to the deployed interface, I build the parts that make a product usable: clean screens, reliable APIs and data that stays consistent.';
 
   const services = [
     {
       id: '01',
-      title: 'Full Stack Development',
-      aside: 'From an empty folder to a live site.',
+      title: 'Full Stack Products',
+      aside: 'One developer across the whole path.',
       description:
-        'I build the whole application myself. React or Next.js for what people see, Node and Express for the logic behind it, and MongoDB to hold the data. Logins and APIs are part of the job too.',
+        'Web applications built with Next.js or React on the front end, Node and Express on the server, and Prisma over PostgreSQL for the data layer. Authentication, role-based access and file uploads are part of the build, not an afterthought.',
       items: [
-        'MERN apps, start to finish',
-        'REST APIs and real-time with Socket.io',
-        'Login with JWT, refresh tokens and role-based access',
+        'Next.js App Router, React and TypeScript front ends',
+        'REST APIs with validated inputs and clear error handling',
+        'Prisma schemas, migrations and PostgreSQL on Neon',
       ],
     },
     {
       id: '02',
-      title: 'Frontend Engineering',
-      aside: 'Quick, and kind to small screens.',
+      title: 'Systems & Dashboards',
+      aside: 'For work that happens every day.',
       description:
-        'I make pages that feel quick and still work well on a small phone. I also think about the moments people forget, like an empty list, a slow connection, or someone using only a keyboard.',
+        'Management systems and operational dashboards that turn repetitive record keeping into something a team can trust. I have built these for a school office, a factory floor and an online marketplace, including live updates and reporting.',
       items: [
-        'React, Next.js, Tailwind and GSAP',
-        'Optimistic updates, so clicks feel instant',
-        'Figma designs turned into working code',
+        'Live dashboards over WebSocket and Socket.io',
+        'Typed reporting views, filters and exportable records',
+        'Admin panels with role-based permissions',
       ],
     },
     {
       id: '03',
-      title: 'Reliability & Performance',
-      aside: 'Built to keep going when something fails.',
+      title: 'Mobile & Automation',
+      aside: 'Useful work, without the busywork.',
       description:
-        "I care about apps staying up. If a service fails, there should be a backup plan. I add caching where it helps and set up deployment so it runs without me watching it.",
+        'Mobile apps and integrations that remove manual steps. That includes offline-first React Native tools, a native Kotlin uploader for Google Drive, and API integrations for storage, location tracking, WhatsApp messaging, email and payments.',
       items: [
-        'Fallbacks and circuit breakers for flaky services',
-        'SEO and accessibility checks',
-        'Docker, GitHub Actions, Vercel and AWS EC2',
+        'React Native and Expo apps with local persistence',
+        'Native Android with Kotlin, Room and WorkManager',
+        'Google Drive, Cloudinary, Mapbox and Google Maps integrations',
+        'WhatsApp messaging through WASender API',
       ],
     },
   ];

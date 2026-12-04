@@ -1,13 +1,10 @@
-// Made by Aitezaz Sikandar - https://aitezazdev.vercel.app
-
-
 import type { Viewport } from 'next';
 import './globals.css';
 import ClientLayout from './ClientLayout';
 import { siteMetadata } from '@/lib/metadata';
 import { Analytics } from '@vercel/analytics/react';
 import { GoogleAnalytics } from '@next/third-parties/google';
-import { site, socials } from '@/lib/site';
+import { site, socialList } from '@/lib/site';
 
 export const metadata = siteMetadata;
 
@@ -21,25 +18,37 @@ const personJsonLd = {
   name: site.name,
   url: site.url,
   jobTitle: 'Full Stack Developer',
-  email: `mailto:${site.email}`,
-  image: `${site.url}/icon-512.png`,
-  sameAs: [socials.github.href, socials.linkedin.href, socials.instagram.href],
-  knowsAbout: ['React', 'Next.js', 'Node.js', 'MongoDB', 'TypeScript', 'MERN Stack'],
+  image: `${site.url}/icons/icon-512.png`,
+  sameAs: socialList.map((social) => social.href),
+  knowsAbout: [
+    'React',
+    'Next.js',
+    'TypeScript',
+    'Node.js',
+    'Express',
+    'Prisma',
+    'PostgreSQL',
+    'React Native',
+    'Kotlin',
+  ],
 };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html:
-              "(function(d){d.classList.add('js');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var a=+localStorage.getItem('preloader-seen-at')||0;if(!r&&!(a&&Date.now()-a<43200000))d.classList.add('pl')}catch(e){}})(document.documentElement)", }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(d){d.classList.add('js');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var a=+localStorage.getItem('intro-seen-at')||0;if(!r&&!(a&&Date.now()-a<604800000))d.classList.add('pl')}catch(e){}})(document.documentElement)",
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body
-        className="antialiased bg-cream"
-      >
+      <body className="antialiased bg-cream">
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
@@ -52,4 +61,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-

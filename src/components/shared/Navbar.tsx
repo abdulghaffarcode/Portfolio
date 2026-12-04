@@ -9,7 +9,6 @@ import { useHandleLinkClick } from '@/lib/navigation';
 import { site, socials, navLinks } from '@/lib/site';
 import Link from 'next/link';
 import Lenis from 'lenis';
-import { Copyright } from 'lucide-react';
 import Magnetic from '@/components/ui/Magnetic';
 
 interface MagneticHamburgerButtonProps {
@@ -130,19 +129,19 @@ const NavbarBrand: React.FC<NavbarBrandProps> = ({ logoRef, handleLinkClick }) =
           handleLinkClick('/#top');
         }}
         className="group flex items-center cursor-pointer select-none py-1 text-warm"
-        aria-label="Aitezaz Sikandar Home"
+        aria-label="Abdul Ghaffar Home"
       >
-        <div className="transition-transform duration-500 ease-in-expo group-hover:rotate-[360deg] flex items-center justify-center">
-          <Copyright className="w-[18px] h-[18px]" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-full border border-charcoal/25 font-mono text-[11px] font-semibold tracking-tight text-charcoal transition-transform duration-500 ease-in-expo group-hover:-rotate-6">
+          AG
         </div>
-        <div className="relative ms-2 flex items-center whitespace-nowrap text-warm text-lg font-sans tracking-wide font-medium leading-none">
-          <span>aitezaz</span>
-          <span className="relative inline-flex items-center overflow-hidden transition-all duration-500 ease-in-expo w-[32px] group-hover:w-[86px]">
+        <div className="relative ms-2.5 flex items-center whitespace-nowrap text-warm text-lg font-sans tracking-wide font-medium leading-none">
+          <span>abdul</span>
+          <span className="relative inline-flex items-center overflow-hidden transition-all duration-500 ease-in-expo w-[62px] group-hover:w-[78px]">
             <span className="transition-transform duration-500 ease-in-expo group-hover:-translate-x-full inline-block">
-              dev
+              ghaffar
             </span>
-            <span className="absolute left-0 ps-1.5 transition-transform duration-500 ease-in-expo translate-x-full group-hover:translate-x-0 inline-block">
-              sikandar
+            <span className="absolute left-0 ps-1 transition-transform duration-500 ease-in-expo translate-x-full group-hover:translate-x-0 inline-block text-accent-deep">
+              codes
             </span>
           </span>
         </div>
@@ -477,20 +476,22 @@ const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handle
             className="absolute bottom-0 left-0 right-0 h-[170px] md:h-[100px] px-8 sm:px-10 md:px-14 pt-6 pb-6 md:pb-10 flex flex-col md:flex-row gap-4 md:gap-0 justify-between items-start md:items-end"
           >
             <div className="space-y-1 text-left">
-              <p className="text-gray-soft font-mono text-xs uppercase tracking-widest mb-1.5">Get in Touch</p>
+              <p className="text-gray-soft font-mono text-xs uppercase tracking-widest mb-1.5">WhatsApp</p>
               <Magnetic strength={0.3}>
                 <a
-                  href={`mailto:${site.email}`}
+                  href={site.whatsapp.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="group relative inline-block text-muted hover:text-white text-xs sm:text-sm transition-colors duration-300 py-0.5"
                 >
-                  <span>{site.email}</span>
+                  <span>{site.whatsapp.display}</span>
                   <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-accent origin-center scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out pointer-events-none block" />
                 </a>
               </Magnetic>
             </div>
 
             <div className="flex gap-4 md:gap-6 justify-start flex-wrap">
-              {[socials.github, socials.source, socials.linkedin].map((s) => (
+              {[socials.github, socials.linkedin, socials.whatsapp].map((s) => (
                 <Magnetic key={s.label} strength={0.3}>
                   <a
                     href={s.href}
@@ -523,9 +524,40 @@ const Navbar: React.FC<NavbarProps> = ({ hamburgerOnly = false }) => {
   const linksContainerRef = useRef<HTMLUListElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [hasAnimated, setHasAnimated] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<string>('');
   const lenisRef = useLenis() as React.RefObject<Lenis | null> | null;
   const { stage } = useTransitionState();
   const isTransitioning = stage === 'entering' || stage === 'leaving';
+
+  useEffect(() => {
+    if (hamburgerOnly) return;
+    const sectionLinks = navLinks
+      .filter((link) => !('menuOnly' in link && link.menuOnly))
+      .map((link) => ({ name: link.name, id: link.href.split('#')[1] }));
+
+    const updateActiveSection = () => {
+      const marker = window.innerHeight * 0.35;
+      let current = '';
+      for (const link of sectionLinks) {
+        const element = document.getElementById(link.id);
+        if (!element) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.top <= marker && rect.bottom > marker) {
+          current = link.name;
+          break;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+    };
+  }, [hamburgerOnly]);
 
   useEffect(() => {
     if (hamburgerOnly) return;
@@ -713,19 +745,32 @@ const Navbar: React.FC<NavbarProps> = ({ hamburgerOnly = false }) => {
               ref={linksContainerRef}
               className="flex gap-6 text-charcoal text-[15px] font-sans font-medium tracking-tight rounded-full border border-black/[0.06] bg-cream/55 backdrop-blur-xl backdrop-saturate-150 px-7 py-2.5 shadow-[0_8px_30px_-12px_rgba(17,16,14,0.25)]"
             >
-              {links.filter((l) => !l.menuOnly).map((link) => (
-                <AnimatedLink key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleLinkClick(link.href);
-                    }}
-                  >
-                    {link.name}
-                  </a>
-                </AnimatedLink>
-              ))}
+              {links.filter((l) => !l.menuOnly).map((link) => {
+                const isActive = activeSection === link.name;
+                return (
+                  <li key={link.href} className="relative">
+                    <AnimatedLink as="span">
+                      <a
+                        href={link.href}
+                        aria-current={isActive ? 'location' : undefined}
+                        className={isActive ? 'text-accent-deep' : undefined}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleLinkClick(link.href);
+                        }}
+                      >
+                        {link.name}
+                      </a>
+                    </AnimatedLink>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent-deep transition-opacity duration-300 ${
+                        isActive ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </nav>

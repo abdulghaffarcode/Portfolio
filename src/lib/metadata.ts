@@ -1,54 +1,58 @@
 import { Metadata } from 'next';
+import { site } from './site';
 
 export const siteMetadata: Metadata = {
   title: {
-    default: 'Aitezaz Sikandar | Full Stack Developer',
-    template: '%s | Aitezaz Sikandar',
+    default: 'Abdul Ghaffar | Full Stack Developer',
+    template: '%s | Abdul Ghaffar',
   },
   description:
-    'Aitezaz Sikandar is a full-stack developer from Pakistan. He builds React, Next.js and MERN apps that keep working when a service fails.',
+    'Abdul Ghaffar is a Full Stack Developer in Pakistan building web applications, management systems, dashboards, automation tools and mobile apps with Next.js, React, Node.js, Prisma and PostgreSQL.',
   keywords: [
-    'Aitezaz Sikandar',
-    'Web Developer',
-    'Frontend Developer',
+    'Abdul Ghaffar',
     'Full Stack Developer',
-    'Next.js',
-    'React',
-    'JavaScript',
-    'MERN Stack',
+    'Web Developer',
+    'Next.js Developer',
+    'React Developer',
+    'Node.js',
+    'Prisma',
+    'PostgreSQL',
+    'Management Systems',
+    'Dashboard Development',
+    'Pakistan',
     'Portfolio',
   ],
-  authors: [
-    {
-      name: 'Aitezaz Sikandar Khan',
-    },
-  ],
-  creator: 'Aitezaz Sikandar',
-  metadataBase: new URL('https://aitezazdev.vercel.app'),
+  authors: [{ name: 'Abdul Ghaffar', url: 'https://github.com/abdulghaffarcode' }],
+  creator: 'Abdul Ghaffar',
+  metadataBase: new URL(site.url),
+  icons: {
+    icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+  },
   alternates: {
     canonical: './',
   },
   openGraph: {
-    title: 'Aitezaz Sikandar | Full Stack Developer',
+    title: 'Abdul Ghaffar | Full Stack Developer',
     description:
-      'Full-stack developer from Pakistan. React, Next.js and MERN apps with real-time features, AI assistants and fallbacks built in.',
-    url: 'https://aitezazdev.vercel.app',
-    siteName: 'Aitezaz Sikandar Portfolio',
+      'Practical web applications, management systems, automation tools and dashboards built with Next.js, React, Node.js, Prisma and PostgreSQL.',
+    url: site.url,
+    siteName: 'Abdul Ghaffar Portfolio',
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Aitezaz Sikandar | Full Stack Developer',
+        alt: 'Abdul Ghaffar | Full Stack Developer',
       },
     ],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Aitezaz Sikandar | Full Stack Developer',
+    title: 'Abdul Ghaffar | Full Stack Developer',
     description:
-      'Full-stack developer from Pakistan. React, Next.js and MERN apps with real-time features, AI assistants and fallbacks built in.',
+      'Practical web applications, management systems, automation tools and dashboards built with Next.js, React, Node.js, Prisma and PostgreSQL.',
     images: ['/og-image.png'],
   },
   robots: {
@@ -56,4 +60,3 @@ export const siteMetadata: Metadata = {
     follow: true,
   },
 };
-

@@ -76,7 +76,7 @@ const StampBadge = ({ onClick }: { onClick: () => void }) => (
           style={{ fontSize: '15.5px', letterSpacing: '0.305em' }}
         >
           <textPath href="#stamp-circle">
-            AVAILABLE FOR WORK • LET&apos;S BUILD • 
+            OPEN TO PROJECTS • LET&apos;S BUILD • 
           </textPath>
         </text>
       </svg>
@@ -289,13 +289,13 @@ const HomeBanner = () => {
                 data-hero-line
                 className="block font-display font-semibold text-hero tracking-[-0.055em]"
               >
-                Aitezaz
+                Abdul
               </span>
               <span
                 data-hero-line
                 className="serif-accent block text-hero-sm leading-[0.85] md:ml-[14vw]"
               >
-                <ReactiveSerif text="Sikandar" />
+                <ReactiveSerif text="Ghaffar" />
               </span>
             </span>
           </h1>
@@ -311,7 +311,8 @@ const HomeBanner = () => {
               ref={paragraphRef}
               className="hero-hide text-balance text-ink [text-shadow:0_0_16px_rgba(243,238,229,0.95)] font-sans sm:text-xl md:text-2xl leading-snug mb-8 md:mb-10 text-center mx-auto"
             >
-              Full-stack engineer building fast, scalable, and reliable web applications.
+              I&apos;m a Full Stack Developer focused on modern web applications, management
+              systems, automation tools, and practical digital solutions.
             </p>
 
             <div ref={tickerRef} className="hero-hide w-full flex justify-center">
@@ -326,18 +327,28 @@ const HomeBanner = () => {
                 variant="primary"
               />
               <AnimatedButton
-                onClick={() => handleScroll('contact')}
-                topText="CONTACT"
-                bottomText="GET IN TOUCH →"
+                onClick={() => handleScroll('connect')}
+                topText="CONNECT"
+                bottomText="LET&apos;S TALK →"
                 variant="light"
               />
               <AnimatedButton
                 as="a"
-                href="/01_aitezaz_resume.pdf"
+                href="https://github.com/abdulghaffarcode"
+                target="_blank"
+                rel="noopener noreferrer"
+                topText="GITHUB"
+                bottomText="OPEN PROFILE →"
+                variant="outline"
+              />
+              <AnimatedButton
+                as="a"
+                href={site.resume.href}
+                download={site.resume.fileName}
                 target="_blank"
                 rel="noopener noreferrer"
                 topText="RESUME"
-                bottomText="DOWNLOAD →"
+                bottomText="DOWNLOAD PDF →"
                 variant="outline"
               />
             </div>

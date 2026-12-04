@@ -68,10 +68,6 @@ export default function HomeScrollOrchestrator({
   }, []);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname);
-    }
-
     try {
       const target = sessionStorage.getItem('nav_target_section');
       if (target) {

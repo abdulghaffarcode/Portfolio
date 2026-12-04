@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useCallback } from 'react';
-import Image from 'next/image';
 import { Link } from 'next-transition-router';
+import ProjectCover from '@/components/project/ProjectCover';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { useRouter } from 'next/navigation';
 import AnimatedHeading from '@/components/ui/AnimateHeading';
@@ -302,7 +302,7 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
     <div ref={sectionRef} className="md:hidden bg-cream pb-12">
       <div className="px-6 pt-16 pb-8">
         <AnimatedHeading
-          words={[{ t: 'Things' }, { t: "I've" }, { t: 'shipped', serif: true }]}
+                        words={[{ t: 'Selected' }, { t: 'work', serif: true }]}
           className="text-[clamp(3rem,14vw,5rem)] leading-none text-charcoal"
           accentClassName="text-accent-deep"
         />
@@ -352,14 +352,7 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
                 <>
                   <div className="p-3 pb-0">
                     <div className="mc-img-wrap reveal-clip relative overflow-hidden rounded-2xl" style={{ aspectRatio: '16 / 10' }}>
-                      <Image
-                        src={project.hoverImage || project.images[0]}
-                        alt={project.title}
-                        fill
-                        sizes="(max-width: 767px) calc(100vw - 32px)"
-                        className="mc-img object-cover object-top"
-                        style={{ filter: 'brightness(0.94)' }}
-                      />
+                      <ProjectCover project={project} className="mc-img" />
                       <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)', borderRadius: 16 }} />
                       <span className="mc-num absolute left-3 top-3 font-mono text-[11px] tracking-widest px-2.5 py-1 rounded-full bg-black/60 text-white/90 backdrop-blur-sm">
                         {num}
@@ -380,14 +373,7 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
               ) : (
                 <div className="flex items-center gap-3.5 p-3">
                   <div className="mc-img-wrap reveal-clip relative shrink-0 overflow-hidden rounded-xl" style={{ width: 104, height: 78 }}>
-                    <Image
-                      src={project.hoverImage || project.images[0]}
-                      alt={project.title}
-                      fill
-                      sizes="104px"
-                      className="mc-img object-cover object-top"
-                      style={{ filter: 'brightness(0.94)' }}
-                    />
+                    <ProjectCover project={project} variant="thumb" className="mc-img" />
                     <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)', borderRadius: 12 }} />
                   </div>
                   <div className="min-w-0 flex-1 text-left">
@@ -599,7 +585,7 @@ export default function ProjectsPage() {
       <div className="hidden md:block pt-16 pb-20 md:pt-20 md:pb-24 px-6 sm:px-8 md:px-12 lg:px-16 max-w-7xl mx-auto">
         <div className="mb-12">
           <AnimatedHeading
-            words={[{ t: 'Things' }, { t: "I've" }, { t: 'shipped', serif: true }]}
+            words={[{ t: 'Selected' }, { t: 'work', serif: true }]}
             className="text-[clamp(2.5rem,7vw,6.5rem)] leading-none text-charcoal"
             accentClassName="text-accent-deep"
           />
@@ -695,24 +681,15 @@ export default function ProjectsPage() {
                 className="w-full h-full relative"
                 style={{ willChange: 'transform', transform: 'translateY(0%)' }}
               >
-                {projects.map((project, idx) => {
-                  const imgUrl = project.hoverImage || project.images[0];
-                  return (
-                    <div
-                      key={project.id}
-                      className="w-full h-full absolute inset-0 overflow-hidden"
-                      style={{ top: `${idx * 100}%` }}
-                    >
-                      <Image
-                        src={imgUrl}
-                        alt={project.title}
-                        fill
-                        sizes="480px"
-                        className="object-cover object-top"
-                      />
-                    </div>
-                  );
-                })}
+                {projects.map((project, idx) => (
+                  <div
+                    key={project.id}
+                    className="w-full h-full absolute inset-0 overflow-hidden"
+                    style={{ top: `${idx * 100}%` }}
+                  >
+                    <ProjectCover project={project} />
+                  </div>
+                ))}
               </div>
             </div>
           </div>

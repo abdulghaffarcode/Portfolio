@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getAllProjects } from '@/lib/projects';
 import { site } from '@/lib/site';
 
-const LAST_UPDATED = new Date('2026-11-13');
+const LAST_UPDATED = new Date('2026-12-04');
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const projects = getAllProjects().map((p) => ({

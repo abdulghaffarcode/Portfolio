@@ -1,139 +1,283 @@
-# Portfolio
+# Abdul Ghaffar — Full Stack Developer Portfolio
 
-The personal portfolio of [**Aitezaz Sikandar**](https://github.com/aitezazdev), a full-stack engineer from Pakistan. Built with Next.js 15, React 19, GSAP and Lenis, with a cream paper and warm near-black design accented in vermilion.
+A production-oriented personal portfolio built with Next.js (App Router), React,
+TypeScript and Tailwind CSS v4. It combines an editorial cream-and-vermilion
+design language with a skippable theatre-curtain intro, a lazily loaded 3D
+technology sphere cluster, an interactive "field notes" book, verified project
+case studies, a premium Connect section and a Neon PostgreSQL contact form.
 
-**Live site:** [aitezazdev.vercel.app](https://aitezazdev.vercel.app)
-
----
-
-## Features
-
-- **Katana intro loader:** a short cinematic intro where a blade cuts the screen open. It plays in full on a first visit, runs a quicker version after a while, and is skipped for people who prefer reduced motion.
-- **Smooth scroll and motion:** Lenis scrolling with GSAP ScrollTrigger reveals, pinned sections and a cursor-reactive hero name.
-- **Projects:** a numbered project list on desktop and a stacking card layout on mobile, with a case study page for every project at `/projects/[slug]`.
-- **Contact form:** emails delivered through Resend, with Gmail SMTP as a fallback, plus input validation and rate limiting. In development without credentials, messages are saved to `messages.txt`.
-- **Aitezaz portrait:** the About photo is drawn on canvas as a pixel-art image that builds itself with a vermilion scan line when it scrolls into view. The photo is turned into dots on the server, so the full image is never sent to visitors.
-- **Self-hosted fonts:** Geist, Geist Mono and Fraunces, with no third-party font requests.
-- **SEO and sharing:** structured metadata, Open Graph image, sitemap, robots file, web manifest and a full set of app icons.
-- **Accessible by default:** keyboard friendly navigation, readable contrast and `prefers-reduced-motion` support.
+The visual and structural foundation is adapted from the local `Portfolio`
+reference project (MIT), then re-authored around Abdul Ghaffar's identity,
+verified repositories and real social accounts.
 
 ---
 
-## Using your own portrait
+## What is implemented
 
-The About section shows a pixel-art portrait. The browser never receives a photo. A server route (`/portrait/map`) reads your photo, does the levels, lighting and pixel pattern on the server, and returns only a small 1-bit grid of dots.
+### Identity and content
 
-- Local development: put a cut-out photo (PNG or WebP, transparent background, roughly 4:5) at `portrait/photo.webp` in the project root. The folder is git-ignored and is not served publicly.
-- Production without the photo in the repo: upload it to a private Vercel Blob store (Storage tab, access Private) as `photo.webp` and connect the store to the project. Set `PORTRAIT_BLOB_PATH` if you use another file name.
-- With no photo anywhere, the section falls back to the animated flow field, so the site never breaks.
-- The look (levels, side light, shadow fade, dot pattern) is in `src/lib/portraitMap.ts`. Drawing and the scan-line reveal are in `src/components/canvas/AitezazPortrait.tsx`.
+- Every name, handle, link and project description has been replaced with real,
+  verified information. The GitHub inventory was checked against
+  `github.com/abdulghaffarcode` and each repository's package manifest / README.
+- Eight verified projects are presented. `Gernal-Remote-Management` was supplied
+  in the brief but its repository and live URL both return 404, so it was not
+  included rather than invented.
+- No years of experience, employment history, clients, certifications,
+  education, testimonials, metrics or screenshots were fabricated.
+- No profile photograph is used. The About section uses an "I'm an Engineer"
+  typographic identity panel instead.
+
+### Motion and 3D
+
+- **Theatre curtain intro** (`src/components/shared/TheatreCurtain.tsx`):
+  burgundy velvet panels, a valance, a centre spotlight, an Enter button and a
+  visible Skip intro control. It runs for about 2.6 seconds, starts opening
+  automatically, responds to `Escape`, writes `localStorage.intro-seen-at` and
+  does not replay for seven days. Reduced-motion visitors skip it entirely.
+- **3D technology spheres**
+  (`src/components/three/TechSpheresScene.tsx`): React Three Fiber with one
+  generated badge for every unique skill in the stack (45 in total). The balls
+  drift inside their container, push smoothly away from the cursor, and spring
+  back into place. The scene is `next/dynamic` imported with `ssr: false`,
+  mounts only when scrolled into view, pauses its render loop outside the
+  viewport, and falls back to a scrollable badge grid on small screens, reduced
+  motion, or when WebGL is unavailable.
+- **Field notes book** (`src/components/sections/FieldNotes.tsx`): an accessible
+  three-page notebook with tab buttons, arrow-key support and a CSS/GSAP page
+  turn.
+- GSAP ScrollTrigger and Lenis remain from the primary reference for reveal
+  animations and smooth scrolling.
+
+### Projects
+
+Each project has a case-study page at `/projects/[slug]`, generated statically
+from `src/lib/projects.ts`. Because no product screenshots were supplied, the
+interface renders designed editorial covers
+(`src/components/project/ProjectCover.tsx`) and labels them as such. It does not
+pretend they are application screenshots.
+
+| # | Project | Type | Live |
+|---|---|---|---|
+| 01 | Liaise Shop Ledger | Offline-first Expo ledger | — |
+| 02 | Loom Data Monitoring System | Industrial WebSocket dashboard | — |
+| 03 | School Management System | Next.js + Express + Prisma | yes |
+| 04 | Codemation Studio Site | Agency site + AWS IaC | — (old URL 404) |
+| 05 | Class Recorder Uploader | Kotlin Android + Google Drive | — |
+| 06 | Kharcha Manager | Expo expense tracker | — |
+| 07 | TFSS E-Commerce | Next.js + Prisma storefront | yes |
+| 08 | FindParlour | Booking marketplace | yes |
+
+### Connect and contact
+
+- Six real accounts: WhatsApp (`https://wa.me/923373096516`), LinkedIn,
+  Instagram, Facebook, TikTok and GitHub. All icons come from `react-icons/si`
+  (Simple Icons) and all external links use `target="_blank"` with
+  `rel="noopener noreferrer"`.
+- The contact form has Name, Email, Subject and Message fields, shared Zod
+  validation on the client and server, a honeypot, disposable-domain rejection,
+  a 15-minute rate limit (in-memory plus database-backed), and real success and
+  failure states.
+- Messages are written to Neon PostgreSQL through Prisma. If `DATABASE_URL` is
+  missing or the insert fails, the form reports an error and points to WhatsApp;
+  it never shows a fake success.
+- Resend email notification is optional. It runs after the database insert and
+  its failure does not affect the stored message.
+
+### SEO and accessibility
+
+- Metadata, canonical URL, Open Graph and Twitter cards, generated
+  `og-image.png`, sitemap, robots, web manifest, JSON-LD `Person`, semantic
+  landmarks and heading order.
+- Skip link, focus-visible styles, keyboard support in the menu, tabs and intro,
+  reduced-motion handling, and accessible labels on icon-only actions.
+- Self-hosted Geist and Fraunces fonts via Fontsource.
 
 ---
 
-## Tech Stack
+## Folder structure
 
-- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
-- **Library:** [React 19](https://react.dev/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Animation:** [GSAP](https://gsap.com/) and [Lenis](https://lenis.darkroom.engineering/)
-- **Page transitions:** [next-transition-router](https://github.com/madebyconor/next-transition-router)
-- **Typography:** Geist, Geist Mono and Fraunces via [Fontsource](https://fontsource.org/)
-- **Icons:** [Lucide React](https://lucide.dev/) and [React Icons](https://react-icons.github.io/react-icons/)
-- **Email:** [Resend](https://resend.com/) and [Nodemailer](https://nodemailer.com/)
-- **Analytics:** [@vercel/analytics](https://vercel.com/analytics) and optional Google Analytics
+```text
+Portfolio/
+├── prisma/
+│   ├── schema.prisma              # ContactMessage model
+│   └── migrations/                # init migration SQL
+├── public/
+│   ├── fonts/                     # Geist/Fraunces support fonts
+│   ├── icons/                     # generated app icons
+│   ├── resume/                    # Abdul-Ghaffar-Resume.pdf
+│   ├── textures/skills/           # one medallion per skill (45)
+│   ├── og-image.png               # generated social card
+│   └── Services/, Projects/       # legacy reference assets (not used by data)
+├── scripts/
+│   ├── build-brand-assets.mjs     # regenerates OG image and app icons
+│   └── build-skill-badges.mjs     # regenerates every skill medallion
+└── src/
+    ├── app/
+    │   ├── api/contact/route.ts   # validated Neon contact endpoint
+    │   ├── projects/[slug]/       # static case-study pages + OG image
+    │   ├── globals.css            # Tailwind v4 theme, curtain/book styles
+    │   ├── layout.tsx             # metadata, JSON-LD, intro pre-paint script
+    │   ├── page.tsx               # home composition
+    │   ├── manifest.ts, robots.ts, sitemap.ts
+    │   └── ClientLayout.tsx       # intro lifecycle, cursor, smooth scroll
+    ├── components/
+    │   ├── canvas/                # hero aurora, flow field
+    │   ├── home/                  # scroll orchestration
+    │   ├── project/               # ProjectDetails, ProjectCover
+    │   ├── providers/             # Lenis + transition router
+    │   ├── sections/              # Hero, About, Services, FieldNotes,
+    │   │                          # TechStack, Projects, Connect, Contact
+    │   ├── shared/                # Navbar, Footer, TheatreCurtain, cursor
+    │   ├── three/                 # 3D spheres scene, wrapper, logo data
+    │   └── ui/                    # animated primitives
+    └── lib/
+        ├── site.ts                # identity, socials, nav, resume
+        ├── skills.tsx             # single source of truth for the stack
+        ├── projects.ts            # verified project data
+        ├── contact-schema.ts      # shared Zod schema
+        ├── db.ts                  # lazy Prisma client
+        ├── metadata.ts, motion.ts, navigation.ts, gsap.ts
+        └── useReducedMotion.ts
+```
 
 ---
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-
-- Node.js 18.17 or newer
-- npm, pnpm or yarn
-
-### Installation
+Requirements: Node.js 18.17+ (tested on Node 24), npm, and a Neon PostgreSQL
+database for the contact form.
 
 ```bash
-git clone https://github.com/aitezazdev/Portfolio.git
 cd Portfolio
 npm install
 cp .env.example .env.local
+# fill DATABASE_URL in .env.local, then:
+npx prisma migrate deploy   # creates ContactMessage + indexes
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
----
+`npm install` runs `prisma generate` through the `postinstall` script. If your
+package manager blocks install scripts, run `npx prisma generate` manually.
 
-## Environment Variables
+### Environment variables
 
-All variables are optional, so the site runs locally without any of them.
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Yes, for contact | Neon pooled PostgreSQL connection string (`sslmode=require`). |
+| `CONTACT_IP_SALT` | Recommended | Salt used to hash visitor IPs for rate limiting. Use a long random value. |
+| `RESEND_API_KEY` | Optional | Sends an email copy of each stored message. |
+| `CONTACT_EMAIL` | Optional | Recipient for the Resend notification. |
+| `NEXT_PUBLIC_GA_ID` | Optional | Google Analytics measurement ID. |
 
-| Variable | Description |
-|---|---|
-| `RESEND_API_KEY` | Resend API key (`re_...`). Main way contact messages are emailed. Works over HTTPS, so it also works on networks that block mail ports. |
-| `GMAIL_APP_PASSWORD` | Gmail App Password, used as the fallback sender. Needs 2-step verification on the Google account. |
-| `CONTACT_EMAIL` | Where messages are delivered. Defaults to the email in `src/lib/site.ts`. |
-| `PORTRAIT_BLOB_PATH` | File name of the portrait in your private Blob store. Defaults to `photo.webp`. |
-| `NEXT_PUBLIC_GA_ID` | Google Analytics ID (`G-XXXXXXXXXX`). Analytics is skipped when this is empty. |
+Secrets live only in `.env.local` / the hosting provider's environment. `.env*`
+is git-ignored except `.env.example`.
 
-**Good to know**
+### Neon setup
 
-- Resend's free test sender can only deliver to the email address you used to sign up to Resend. Use the same address as `CONTACT_EMAIL`, or verify your own domain.
-- In development, if sending fails or no keys are set, the message is saved to `messages.txt` and the form still shows success. Check that file if nothing arrives.
-- After changing variables on Vercel, redeploy so they take effect.
+1. Create a project at [neon.tech](https://neon.tech) and open
+   **Connect** in the dashboard.
+2. Copy the **pooled** connection string and set it as `DATABASE_URL`. Keep
+   `sslmode=require`.
+3. Apply the migration:
+   ```bash
+   npx prisma migrate deploy
+   ```
+   For a fresh local database during development you can use
+   `npx prisma migrate dev` or `npm run db:push`.
+4. Start the app and submit the contact form. Confirm the row:
+   ```bash
+   npx prisma studio
+   ```
+5. On Vercel, add the same variables for Production/Preview and redeploy.
+   `prisma generate` runs automatically during the install step; run
+   `prisma migrate deploy` as a one-off (locally against the production database,
+   or in a release step) before expecting inserts to succeed.
 
----
-
-## Scripts
+### Development commands
 
 | Command | Description |
 |---|---|
 | `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Run the production build locally |
-| `npm run lint` | Run ESLint |
-| `npm run lint:fix` | Fix ESLint issues automatically |
-| `npm run format` | Format files with Prettier |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run lint:fix` | ESLint with autofix |
+| `npm run format` | Prettier |
+| `npm run db:migrate` | Create/apply a development migration |
+| `npm run db:push` | Push the schema without a migration file |
+| `npm run db:studio` | Open Prisma Studio |
+
+### Regenerating brand assets
+
+```bash
+node scripts/build-skill-badges.mjs   # 45 sphere badges
+node scripts/build-brand-assets.mjs   # OG image and app icons
+```
+
+`build-skill-badges.mjs` renders the icons from `react-icons` plus the custom
+marks for Antigravity, Lovable and WASender API. The outputs are committed, so
+the build does not depend on any external asset folder.
 
 ---
 
-## Project Structure
+## Deployment notes
 
-```
-src/
-├── app/
-│   ├── api/contact/        # Contact form endpoint
-│   ├── projects/[slug]/    # Project case study pages
-│   ├── icon.png            # Favicon and app icons
-│   ├── manifest.ts         # Web app manifest
-│   ├── globals.css         # Tailwind v4 theme tokens and global styles
-│   ├── layout.tsx          # Root layout, fonts and analytics
-│   └── page.tsx            # Home page
-├── components/
-│   ├── canvas/             # Hero aurora, flow field and portrait
-│   ├── home/               # Scroll orchestration
-│   ├── project/            # Project detail page
-│   ├── providers/          # Smooth scroll provider
-│   ├── sections/           # Hero, About, Services, Projects, Tech stack, Contact
-│   ├── shared/             # Navbar, footer, cursor, preloader
-│   └── ui/                 # Small animated building blocks
-├── lib/                    # Site data, project list, metadata, GSAP setup
-└── utils/                  # Helpers
-public/
-├── fonts/                  # Self-hosted font files
-├── Projects/ Services/     # Images
-└── og-image.png            # Social sharing image
-```
+- Recommended host: Vercel (Next.js App Router, server route for contact).
+- Build command: `npm run build`; install command: `npm install`.
+- Add `DATABASE_URL` (and optional email/analytics variables) before deploying.
+- The contact route is `runtime = 'nodejs'` and `dynamic = 'force-dynamic'`.
+- Replace `site.url` in `src/lib/site.ts` with the final domain so canonical
+  URLs, sitemap and Open Graph metadata are correct.
 
 ---
 
-## Contributing
+## Verification
 
-Issues and suggestions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- `npx tsc --noEmit` — passed.
+- `npm run build` — passed. 23 routes: the home page and project pages are
+  static/SSG, `/api/contact` is dynamic, and the site compiles with no lint
+  errors.
+- Runtime smoke test against `next start`:
+  - `/` returns 200 and renders the new identity.
+  - Invalid contact payload returns HTTP 422 with per-field errors.
+  - A valid payload with no `DATABASE_URL` returns HTTP 503 and the WhatsApp
+    fallback message; no success response is fabricated.
+  - The curtain intro completes, removes itself, writes `intro-seen-at`, and
+    exposes the hero. No console exceptions were recorded.
+  - Desktop renders the WebGL canvas; a 390 px viewport renders the static logo
+    fallback. `document.body.scrollWidth === window.innerWidth` at 1440 px and
+    390 px (no horizontal overflow).
+  - Headless screenshots were reviewed for the intro, hero, About, Skills (3D),
+    Projects, Connect and the mobile contact form.
+- Contact insertion into a live Neon database could not be tested because no
+  credentials were supplied in this environment. The migration is included in
+  `prisma/migrations` and the Prisma schema validates.
+
+## Known limitations / information still needed
+
+1. **Deployment URL** — `site.url` is a placeholder
+   (`https://abdulghaffarcode.vercel.app`). Change it to the real domain.
+2. **Database credentials** — no Neon `DATABASE_URL` was supplied, so the
+   migration has not been applied to a live database.
+3. **Email notifications** — no Resend key or contact inbox was supplied.
+   Messages are stored in PostgreSQL without email delivery until those are set.
+4. **Screenshots** — no project screenshots were provided. Covers are clearly
+   labelled editorial plates, not screenshots.
+5. **Résumé** — the supplied PDF is served from `/resume/Abdul-Ghaffar-Resume.pdf`
+   and linked from the hero and footer.
+6. **Removed project** — `Gernal-Remote-Management` could not be verified
+   (GitHub 404 and live URL 404) and is intentionally absent.
+7. **Codemation** — repository verified, but its previously listed live URL now
+   returns 404; only the GitHub link is shown.
+8. **Public email** — none was provided; WhatsApp and the contact form are the
+   contact routes.
 
 ---
 
 ## License
 
-Released under the MIT License. See [LICENSE](LICENSE).
+MIT. The original reference portfolio's LICENSE is retained; the design
+foundation and several primitives were adapted from it, with identity, content,
+data, 3D, intro, book, Connect and backend work re-authored for this project.

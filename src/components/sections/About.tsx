@@ -1,6 +1,7 @@
 import React from 'react';
 import AboutMe from './AboutMe';
 import Services from './Services';
+import FieldNotes from './FieldNotes';
 import TechStack from './TechStack';
 
 interface AboutProps {
@@ -12,6 +13,7 @@ const About: React.FC<AboutProps> = ({ techStackRef }) => {
     <>
       <AboutMe />
       <Services />
+      <FieldNotes />
       <div ref={techStackRef}>
         <TechStack />
       </div>

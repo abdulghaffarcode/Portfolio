@@ -19,8 +19,15 @@ export const getSectionElement = (targetId: string): HTMLElement | null => {
   if (id === 'contact' || id === 'getintouch') {
     return document.getElementById('contact');
   }
-  if (id === 'techstack' || id === 'stack') {
-    return document.getElementById('tech-stack') || document.getElementById('TechStack');
+  if (id === 'skills' || id === 'techstack' || id === 'stack') {
+    return (
+      document.getElementById('skills') ||
+      document.getElementById('tech-stack') ||
+      document.getElementById('TechStack')
+    );
+  }
+  if (id === 'connect') {
+    return document.getElementById('connect');
   }
   return document.getElementById(targetId);
 };
