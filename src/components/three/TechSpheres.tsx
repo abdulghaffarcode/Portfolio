@@ -82,14 +82,24 @@ export default function TechSpheres() {
   return (
     <div ref={containerRef} className="relative">
       <div className="relative h-[440px] w-full sm:h-[540px] lg:h-[660px]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center"
+        >
+          <span className="text-center font-display text-[clamp(2.4rem,9vw,7rem)] font-bold leading-[0.9] tracking-[-0.04em] text-cream/[0.12]">
+            Full Stack
+            <br />
+            Developer
+          </span>
+        </div>
         {canRender3D ? (
-          <>
+          <div className="relative z-10 h-full">
             {inView && <TechSpheresScene active={inView} />}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-10 bottom-4 h-24 rounded-full bg-accent/10 blur-3xl"
             />
-          </>
+          </div>
         ) : (
           <div className="grid h-full grid-cols-2 content-start gap-2.5 overflow-y-auto rounded-2xl p-1 min-[420px]:grid-cols-3 lg:grid-cols-6">
             {SPHERE_LOGOS.map((logo) => (
