@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { SPHERE_LOGOS, SPHERE_PLACEMENTS } from './sphere-logos';
 
-const GEOMETRY = new THREE.SphereGeometry(1, 44, 44);
+const GEOMETRY = new THREE.SphereGeometry(1, 20, 20);
 
 const REPEL_RADIUS = 2.35;
 const REPEL_STRENGTH = 26;
@@ -43,7 +43,7 @@ function Ball({
         return;
       }
       loaded.colorSpace = THREE.SRGBColorSpace;
-      loaded.anisotropy = 8;
+      loaded.anisotropy = 2;
       loaded.needsUpdate = true;
       setMap(loaded);
     });
@@ -72,14 +72,10 @@ function Ball({
 
   const sphereMaterial = useMemo(() => {
     const base = new THREE.Color(color);
-    return new THREE.MeshPhysicalMaterial({
+    return new THREE.MeshStandardMaterial({
       color: base,
-      roughness: 0.32,
-      metalness: 0.08,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.18,
-      sheen: 0.4,
-      sheenColor: base.clone().lerp(new THREE.Color('#FFFFFF'), 0.35),
+      roughness: 0.4,
+      metalness: 0.12,
     });
   }, [color]);
 
@@ -93,17 +89,20 @@ function Ball({
     ),
   );
   const velocity = useRef(new THREE.Vector3());
+  const target = useRef(new THREE.Vector3());
   const phase = useMemo(() => Math.random() * Math.PI * 2, []);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime * 0.9;
-    const target = new THREE.Vector3(
+    target.current.set(
       placement.x * boundsScale.x * FIELD_FILL + Math.sin(t * 0.38 + phase) * DRIFT_AMP,
       placement.y * boundsScale.y * FIELD_FILL + Math.cos(t * 0.46 + phase * 1.3) * DRIFT_AMP,
       placement.z,
     );
+
+    const aim = target.current;
 
     if (pointerActive.current) {
       const dx = position.current.x - pointer.current.x;
@@ -117,9 +116,9 @@ function Ball({
       }
     }
 
-    velocity.current.x += (target.x - position.current.x) * SPRING * dt;
-    velocity.current.y += (target.y - position.current.y) * SPRING * dt;
-    velocity.current.z += (target.z - position.current.z) * SPRING * dt;
+    velocity.current.x += (aim.x - position.current.x) * SPRING * dt;
+    velocity.current.y += (aim.y - position.current.y) * SPRING * dt;
+    velocity.current.z += (aim.z - position.current.z) * SPRING * dt;
 
     const damp = Math.exp(-3.4 * dt);
     velocity.current.multiplyScalar(damp);
@@ -156,7 +155,6 @@ function Ball({
       scale={scale}
       geometry={GEOMETRY}
       material={sphereMaterial}
-      castShadow
     >
       {badgeMaterial && (
         <sprite
@@ -174,6 +172,8 @@ function BallField() {
   const { viewport, gl } = useThree();
   const pointer = useRef(new THREE.Vector3(999, 999, 0));
   const pointerActive = useRef(false);
+  const unprojectVec = useRef(new THREE.Vector3());
+  const dirVec = useRef(new THREE.Vector3());
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -203,8 +203,8 @@ function BallField() {
 
   useFrame((state) => {
     const { camera } = state;
-    const v = new THREE.Vector3(state.pointer.x, state.pointer.y, 0.5).unproject(camera);
-    const dir = v.sub(camera.position).normalize();
+    const v = unprojectVec.current.set(state.pointer.x, state.pointer.y, 0.5).unproject(camera);
+    const dir = dirVec.current.copy(v).sub(camera.position).normalize();
     const distance = -camera.position.z / dir.z;
     pointer.current.copy(camera.position).addScaledVector(dir, distance);
   });
@@ -243,7 +243,7 @@ export default function TechSpheresScene({ active }: { active: boolean }) {
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.5]}
+      dpr={[1, 1.25]}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, 8.2], fov: 42 }}
       style={{ touchAction: 'pan-y' }}

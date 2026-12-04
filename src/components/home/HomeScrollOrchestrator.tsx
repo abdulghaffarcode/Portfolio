@@ -49,7 +49,7 @@ export default function HomeScrollOrchestrator({
             trigger: reunite,
             start: 'top bottom',
             end: 'top 10%',
-            scrub: 1.2,
+            scrub: 0.8,
             onUpdate: updatePointerEvents,
             onLeave: () => setCovered(true),
             onEnterBack: () => setCovered(false),

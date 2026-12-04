@@ -67,7 +67,7 @@ export default function FlowField() {
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = isMobile ? 40 : 220;
+      const count = isMobile ? 28 : 120;
       particles = Array.from({ length: count }, () => {
         const p = spawn();
         p.px = p.x;
@@ -143,7 +143,7 @@ export default function FlowField() {
     };
 
     const renderStatic = () => {
-      for (let i = 0; i < 260; i++) {
+      for (let i = 0; i < 120; i++) {
         drawFrame();
         time += 0.01;
       }

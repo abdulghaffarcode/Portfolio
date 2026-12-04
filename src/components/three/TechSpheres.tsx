@@ -43,12 +43,9 @@ export default function TechSpheres() {
 
     const warm = () => {
       if (cancelled) return;
+      // Only warm the three.js chunk; badge textures are decoded lazily when the
+      // constellation actually mounts, so the initial load stays light.
       void import('./TechSpheresScene');
-      for (const logo of SPHERE_LOGOS) {
-        const image = new window.Image();
-        image.decoding = 'async';
-        image.src = logo.badge;
-      }
     };
 
     const idle = window.requestIdleCallback
@@ -73,7 +70,7 @@ export default function TechSpheres() {
           setInView(entry.isIntersecting);
         }
       },
-      { rootMargin: '600px 0px' },
+      { rootMargin: '300px 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();

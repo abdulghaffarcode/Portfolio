@@ -1,5 +1,5 @@
 /**
- * Generates one 256x256 medallion badge per unique skill in src/lib/skills.tsx.
+ * Generates one 128x128 medallion badge per unique skill in src/lib/skills.tsx.
  * Output: public/textures/skills/<id>.png
  *
  * Run: node scripts/build-skill-badges.mjs
@@ -84,7 +84,7 @@ const customSvg = {
 
 function backdrop() {
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">
+    `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">
       <defs>
         <radialGradient id="g" cx="40%" cy="32%" r="78%">
           <stop offset="0%" stop-color="#FCFAF5"/>
@@ -92,10 +92,10 @@ function backdrop() {
           <stop offset="100%" stop-color="#DED5C5"/>
         </radialGradient>
       </defs>
-      <circle cx="128" cy="128" r="119" fill="url(#g)"/>
-      <circle cx="128" cy="128" r="119" fill="none" stroke="#11100E" stroke-opacity="0.7" stroke-width="5"/>
-      <circle cx="128" cy="128" r="100" fill="#FFFDF8"/>
-      <circle cx="128" cy="128" r="100" fill="none" stroke="#11100E" stroke-opacity="0.12" stroke-width="2"/>
+      <circle cx="64" cy="64" r="59" fill="url(#g)"/>
+      <circle cx="64" cy="64" r="59" fill="none" stroke="#11100E" stroke-opacity="0.7" stroke-width="3"/>
+      <circle cx="64" cy="64" r="50" fill="#FFFDF8"/>
+      <circle cx="64" cy="64" r="50" fill="none" stroke="#11100E" stroke-opacity="0.12" stroke-width="1"/>
     </svg>`,
   );
 }
@@ -105,15 +105,15 @@ await mkdir(outDir, { recursive: true });
 for (const [id, color, icon] of items) {
   let logoBuffer;
   if (icon) {
-    const svg = renderToStaticMarkup(createElement(icon, { size: 116, color: badgeColor(color) }));
-    logoBuffer = await sharp(Buffer.from(svg)).resize(116, 116, { fit: 'contain' }).png().toBuffer();
+    const svg = renderToStaticMarkup(createElement(icon, { size: 58, color: badgeColor(color) }));
+    logoBuffer = await sharp(Buffer.from(svg)).resize(58, 58, { fit: 'contain' }).png().toBuffer();
   } else {
     const svg = customSvg[id];
-    logoBuffer = await sharp(Buffer.from(svg)).resize(116, 116, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    logoBuffer = await sharp(Buffer.from(svg)).resize(58, 58, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
   }
 
   await sharp({
-    create: { width: 256, height: 256, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    create: { width: 128, height: 128, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
   })
     .composite([{ input: backdrop(), gravity: 'center' }, { input: logoBuffer, gravity: 'center' }])
     .png({ compressionLevel: 9 })
