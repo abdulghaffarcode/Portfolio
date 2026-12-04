@@ -12,9 +12,6 @@ declare global {
   }
 }
 
-const INTRO_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const SEEN_KEY = 'intro-seen-at';
-
 type IntroMode = 'pending' | 'intro' | 'none';
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
@@ -23,16 +20,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let seen = prefersReduced;
 
-    try {
-      const at = Number(localStorage.getItem(SEEN_KEY) || 0);
-      if (at && Date.now() - at < INTRO_TTL_MS) seen = true;
-    } catch {
-      /* private mode */
-    }
-
-    if (seen) {
+    if (prefersReduced) {
       document.documentElement.classList.remove('pl');
       window.__preloaderDone = true;
       document.body.classList.remove('preloader-active');
@@ -44,8 +33,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       return;
     }
 
-    // The curtain is fixed above the page; remove the paint blocker in the same
-    // commit so there is no unstyled flash.
+    // Always play the curtain intro on (re)load.
     document.documentElement.classList.remove('pl');
     setMode('intro');
   }, []);
