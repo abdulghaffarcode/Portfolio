@@ -59,19 +59,6 @@ export interface SkillCategory {
   technologies: Skill[];
 }
 
-export const AntigravityMark = (props: SVGProps<SVGSVGElement>) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-    {...props}
-  >
-    <ellipse cx="12" cy="12" rx="9.5" ry="3.4" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="12" cy="12" r="2.6" fill="currentColor" />
-    <circle cx="19.7" cy="10.4" r="1.3" fill="currentColor" />
-  </svg>
-);
-
 export const LovableMark = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
     <path d="M12 20.3s-7.3-4.6-7.3-9.6C4.7 7.3 7 5 9.9 5c1.5 0 2.9.7 3.3 1.9.4-1.2 1.8-1.9 3.3-1.9 2.9 0 5.2 2.3 5.2 5.7 0 5-7.7 9.6-7.7 9.6Z" />
@@ -169,7 +156,6 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     title: 'AI Tools',
     technologies: [
       { id: 'claude', name: 'Claude', icon: SiClaude, color: '#C96442' },
-      { id: 'antigravity', name: 'Antigravity', icon: AntigravityMark, color: '#4285F4' },
       { id: 'codex', name: 'Codex', icon: SiOpenai, color: '#10A37F' },
       { id: 'lovable', name: 'Lovable', icon: LovableMark, color: '#FF5C8A' },
     ],

@@ -3,6 +3,7 @@ import { SKILL_CATEGORIES } from '@/lib/skills';
 export interface SphereLogo {
   name: string;
   badge: string;
+  color: string;
 }
 
 /** Every unique skill in the verified stack, used for the 3D constellation. */
@@ -13,7 +14,7 @@ export const SPHERE_LOGOS: SphereLogo[] = (() => {
     for (const tech of category.technologies) {
       if (seen.has(tech.id)) continue;
       seen.add(tech.id);
-      items.push({ name: tech.name, badge: `/textures/skills/${tech.id}.png` });
+      items.push({ name: tech.name, badge: `/textures/skills/${tech.id}.png`, color: tech.color });
     }
   }
   return items;

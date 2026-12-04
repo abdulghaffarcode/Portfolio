@@ -7,16 +7,6 @@ import { SPHERE_LOGOS, SPHERE_PLACEMENTS } from './sphere-logos';
 
 const GEOMETRY = new THREE.SphereGeometry(1, 44, 44);
 
-const IVORY = new THREE.MeshPhysicalMaterial({
-  color: '#EFE7DA',
-  roughness: 0.28,
-  metalness: 0.03,
-  clearcoat: 1,
-  clearcoatRoughness: 0.14,
-  sheen: 0.35,
-  sheenColor: new THREE.Color('#FFD9C0'),
-});
-
 const REPEL_RADIUS = 2.35;
 const REPEL_STRENGTH = 26;
 const SPRING = 9.5;
@@ -27,12 +17,14 @@ const FIELD_FILL = 0.84;
 
 function Ball({
   badge,
+  color,
   placement,
   pointer,
   pointerActive,
   boundsScale,
 }: {
   badge: string;
+  color: string;
   placement: (typeof SPHERE_PLACEMENTS)[number];
   pointer: React.RefObject<THREE.Vector3>;
   pointerActive: React.RefObject<boolean>;
@@ -77,6 +69,21 @@ function Ball({
   );
 
   useEffect(() => () => badgeMaterial?.dispose(), [badgeMaterial]);
+
+  const sphereMaterial = useMemo(() => {
+    const base = new THREE.Color(color);
+    return new THREE.MeshPhysicalMaterial({
+      color: base,
+      roughness: 0.32,
+      metalness: 0.08,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.18,
+      sheen: 0.4,
+      sheenColor: base.clone().lerp(new THREE.Color('#FFFFFF'), 0.35),
+    });
+  }, [color]);
+
+  useEffect(() => () => sphereMaterial.dispose(), [sphereMaterial]);
 
   const position = useRef(
     new THREE.Vector3(
@@ -148,7 +155,7 @@ function Ball({
       ref={meshRef}
       scale={scale}
       geometry={GEOMETRY}
-      material={IVORY}
+      material={sphereMaterial}
       castShadow
     >
       {badgeMaterial && (
@@ -220,6 +227,7 @@ function BallField() {
           <Ball
             key={logo.name}
             badge={logo.badge}
+            color={logo.color}
             placement={placement}
             pointer={pointer}
             pointerActive={pointerActive}

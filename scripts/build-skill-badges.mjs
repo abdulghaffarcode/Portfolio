@@ -64,7 +64,6 @@ const items = [
   ['resend', '#F3EEE5', SI.SiResend],
 
   ['claude', '#C96442', SI.SiClaude],
-  ['antigravity', '#4285F4', null],
   ['codex', '#10A37F', SI.SiOpenai],
   ['lovable', '#FF5C8A', null],
 
@@ -80,7 +79,6 @@ const items = [
 
 const customSvg = {
   'wasender-api': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15v10.5H8.2L4.5 20V6.5Z"/><path d="M8 10.5h8M8 13.5h5.5"/><path d="M18.5 6.5L21 4.5"/></svg>`,
-  'antigravity': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="9.5" ry="3.4" stroke="#4285F4" stroke-width="1.5"/><circle cx="12" cy="12" r="2.6" fill="#4285F4"/><circle cx="19.7" cy="10.4" r="1.3" fill="#4285F4"/></svg>`,
   'lovable': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#FF5C8A"><path d="M12 20.3s-7.3-4.6-7.3-9.6C4.7 7.3 7 5 9.9 5c1.5 0 2.9.7 3.3 1.9.4-1.2 1.8-1.9 3.3-1.9 2.9 0 5.2 2.3 5.2 5.7 0 5-7.7 9.6-7.7 9.6Z"/></svg>`,
 };
 
