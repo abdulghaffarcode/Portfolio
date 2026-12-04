@@ -34,10 +34,20 @@ export default function TheatreCurtain({ onReveal, onComplete }: TheatreCurtainP
     document.body.classList.remove('preloader-active');
     document.body.classList.remove('intro-active');
     window.__preloaderDone = true;
-    window.dispatchEvent(new CustomEvent('preloaderComplete'));
     onReveal();
     setClosing(true);
-    window.setTimeout(onComplete, 450);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      window.dispatchEvent(new CustomEvent('preloaderComplete'));
+      window.setTimeout(onComplete, 0);
+    } else {
+      // Wait until the curtain has fully closed before kicking off the
+      // page animations, so nothing re-animates or flickers mid-transition.
+      window.setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('preloaderComplete'));
+        onComplete();
+      }, 450);
+    }
   }, [onComplete, onReveal]);
 
   const play = useCallback(() => {
